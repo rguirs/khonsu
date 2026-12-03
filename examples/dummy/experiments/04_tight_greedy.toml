@@ -1,0 +1,34 @@
+# A hand-written instance whose demand the team cannot fully cover under the
+# max_working_days limit: the objective (unmet demand) ends up > 0.
+schema = "khonsu_std"
+
+[experiment]
+name = "04_tight_greedy"
+purpose = "Show a non-zero objective: limited working days on a tight instance"
+tags = ["dummy", "greedy"]
+
+[run]
+seed = 42
+
+[output]
+root = "results"
+run_id = "tight"
+
+[[steps]]
+label = "read"
+category = "reader"
+component = "dummy.json_instance_reader@1"
+[steps.params]
+path = "instances/toy_tight.json"
+
+[[steps]]
+label = "solve"
+category = "method"
+component = "dummy.greedy_assign@1"
+[steps.params]
+max_working_days = 5
+
+[[steps]]
+label = "write_csv"
+category = "writer"
+component = "dummy.roster_csv_writer@1"

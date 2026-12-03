@@ -1,0 +1,41 @@
+# INVALID ON PURPOSE. Nothing runs; `khonsu validate` exits with code 1.
+# Validation has two passes, and each pass reports ALL of its problems at once:
+#   pass 1 (file structure, spec.py):
+#     - unknown key 'sead' in [run], so the required 'seed' is missing
+#     - component without a pinned version ("dummy.greedy_assign")
+#   pass 2 (components, params, contracts, runner.plan), only after pass 1 is clean:
+#     - param typo 'iteratons' (KHONSU suggests 'iterations')
+#     - writer needs 'stats', but no earlier step provides it
+# Fix pass-1 problems and validate again to see the pass-2 messages.
+schema = "khonsu_std"
+
+[experiment]
+name = "99_broken_on_purpose"
+purpose = "Demonstrate validation messages"
+
+[run]
+sead = 42
+
+[[steps]]
+label = "read"
+category = "reader"
+component = "dummy.json_instance_reader@1"
+[steps.params]
+path = "instances/toy_small.json"
+
+[[steps]]
+label = "solve"
+category = "method"
+component = "dummy.greedy_assign"
+
+[[steps]]
+label = "improve"
+category = "method"
+component = "dummy.local_search@1"
+[steps.params]
+iteratons = 100
+
+[[steps]]
+label = "write_stats"
+category = "writer"
+component = "dummy.stats_writer@1"

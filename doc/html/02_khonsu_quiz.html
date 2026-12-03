@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KHONSU architecture quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: a patient lab instructor; precise, a little dry, never cute.
+   IDEA: a lab-bench exam sheet: one question card on the bench, a row of numbered vials (dots) showing what's done.
+   PICTURE: the live question card itself, with a code panel when the question is about code.
+   COLOUR and TYPE: oxford blue band, white panels, magenta for the score; Red Hat Display / Text / Mono.
+   LAYOUT: blue band (title + score + dot map), card below, max 860px; stacks naturally on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#ffffff,#0f1c3f);--ink:light-dark(#101828,#e7ecf7);
+--mute:light-dark(#5a6478,#9aa6c2);--line:light-dark(#d9deea,#22325d);--band:#0b1f4b;--mag:#e0115f;
+--ok:light-dark(#0b7a4b,#4fd69a);--okbg:light-dark(#e6f6ee,#0f3a2b);--bad:light-dark(#c0262d,#ff7a80);--badbg:light-dark(#fdecec,#3d1520);
+--code:light-dark(#f4f6fb,#0a1530)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.band{background:var(--band);color:#fff;padding:clamp(22px,3.5vw,44px) max(5vw,16px) 22px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:700 clamp(28px,4.4vw,42px)/1.05 "Red Hat Display",sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:#c3cde6;margin:0 0 18px;max-width:62ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:baseline;margin-bottom:14px}
+.big{font:700 clamp(30px,5vw,44px)/1 "Red Hat Display";color:#fff}.big b{color:#ff4d8d}
+.lab{font-size:14px;color:#c3cde6}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:30px;height:30px;border-radius:50%;border:1.5px solid #5d74a8;background:transparent;color:#c3cde6;font:500 12px "Red Hat Text";cursor:pointer;padding:0}
+.dot.ok{background:#2fbf7f;border-color:#2fbf7f;color:#04231a}.dot.bad{background:var(--mag);border-color:var(--mag);color:#fff}
+.dot.cur{outline:2px solid #fff;outline-offset:2px}
+.dot:focus-visible,button:focus-visible{outline:3px solid #ff4d8d;outline-offset:2px}
+main{padding:24px max(5vw,16px) 60px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,32px);box-shadow:0 10px 30px -18px rgba(11,31,75,.45)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-bottom:10px}
+.tag{color:var(--mag);font-weight:700}
+h2{font:700 clamp(20px,2.6vw,25px)/1.25 "Red Hat Display";margin:0 0 14px;text-wrap:pretty}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13.5px/1.5 "Red Hat Mono",ui-monospace,monospace;margin:0 0 16px;overflow-x:auto}
+code{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.92em;background:var(--code);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre code{background:none;padding:0;font-size:inherit}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start;text-align:left;width:100%;min-height:48px;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:16px/1.45 "Red Hat Text";cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--mag)}
+.opt:disabled{cursor:default}
+.key{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:700 13px "Red Hat Display";color:var(--mute)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .key{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .key{background:var(--bad);border-color:var(--bad);color:#fff}
+.note{display:none;grid-column:2;font-size:14.5px;color:var(--mute);margin-top:4px}
+.done .note{display:block}
+.opt.ok .note,.opt.bad .note{color:var(--ink)}
+.fb{display:none;margin-top:18px;padding:14px 16px;border-radius:10px;border-left:4px solid var(--ok);background:var(--okbg)}
+.fb.bad{border-left-color:var(--bad);background:var(--badbg)}
+.done .fb{display:block}
+.fb h3{margin:0 0 4px;font:700 17px "Red Hat Display"}
+.fb p{margin:0}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px "Red Hat Text";cursor:pointer}
+.btn.pri{background:var(--band);border-color:var(--band);color:#fff}
+:root[data-theme=dark] .btn.pri{background:#2a4cb0;border-color:#2a4cb0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{background:#2a4cb0;border-color:#2a4cb0}}
+.btn:disabled{opacity:.4;cursor:default}
+.hint{color:var(--mute);font-size:13px;margin-top:14px}
+.res h2{font-size:clamp(24px,3.4vw,32px)}
+.rows{display:grid;gap:10px;margin:18px 0}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:12px;align-items:center;font-size:15px}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--mag)}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 3.5em}.row .bar{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.fade{animation:f .25s ease}@keyframes f{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>How well do you know KHONSU?</h1>
+  <p class="sub">24 questions on the engine in <code style="background:#1b3170;color:#fff">khonsu/src/khonsu</code>: components, contracts, the registry, params, specs, the runner and reproducibility. Every answer comes with an explanation, and every option says why it is right or wrong.</p>
+  <div class="stats">
+    <div class="big" id="score"><b>0</b> / 0</div>
+    <div class="lab" id="prog">0 of 24 answered</div>
+  </div>
+  <div class="dots" id="dots" aria-label="Questions"></div>
+</div></header>
+<main><div class="wrap"><div class="card" id="card"></div></div></main>
+<script>
+{
+const Q = [
+{t:"Architecture",q:"The core (<code>core/</code>) never lists categories. How does a brand-new category such as <code>\"stats\"</code> come into existence?",
+o:[["You add it to a <code>CATEGORIES</code> list in <code>registry.py</code>.","There is no such list. The registry docstring says explicitly that categories are not a fixed list."],
+["You add it to <code>_ALLOWED</code> in <code>spec.py</code>.","<code>_ALLOWED</code> lists TOML keys (category, component, label, params), not category values. Any string is accepted for <code>category</code>."],
+["It exists the moment a component whose class has <code>category = \"stats\"</code> is registered.","Right. <code>Registry.categories()</code> just collects the categories of whatever is in <code>_items</code>."],
+["You pass <code>--category stats</code> to the CLI.","The CLI has only validate, run and list; it has no say in what categories exist."]],
+a:2,x:"A category is just a string on a base class. <code>categories()</code> is computed from the registered keys, so <code>dummy_stats.py</code> defines a new category without editing a single other file. This is the open/closed principle in action."},
+
+{t:"Architecture",q:"What does a category base class like <code>Method</code> actually contain?",
+code:"class Method(Component):\n    category = \"method\"",
+o:[["Only the <code>category</code> string; everything else is inherited from <code>Component</code>.","Right. That's the whole file (plus a docstring)."],
+["A default <code>run()</code> that solves the instance.","<code>run()</code> stays abstract; each concrete component must implement it, or registration fails."],
+["The contract all methods must share.","Contracts are per component. Two methods can require different schemas."],
+["A list of the components that belong to it.","Membership is the other way round: components point to the category via inheritance; the base knows nothing about them."]],
+a:0,x:"Category bases are deliberately tiny so adding one costs one file. All the machinery (Params, contract, version, run) lives in <code>Component</code>, and the category base only stamps the category name onto its subclasses."},
+
+{t:"Architecture",q:"Why is the pipeline a list of <code>[[steps]]</code> instead of fixed slots like reader → solver → writer?",
+o:[["TOML can't express nested tables, so a list was the only option.","TOML handles nested tables fine (<code>[steps.params]</code> is one). It was a design choice."],
+["So a validator, a converter or a second improvement method is just another entry, with contracts deciding whether the order makes sense.","Right. Fixed slots would mean changing the core for every new kind of step."],
+["Lists run in parallel, slots run sequentially.","Steps run strictly in order, one after the other, in <code>runner.run</code>."],
+["To make each step optional.","Steps aren't optional or skippable; every listed step runs. The point is flexibility of composition."]],
+a:1,x:"The runner treats every step identically: give it the artifacts it requires, take the ones it provides. With that uniform rule, the order is free, and <code>check_chain</code> catches orders that don't make sense before anything runs."},
+
+{t:"Contracts",q:"What does this contract mean?",
+code:"Contract(\n    requires={\"instance\": {\"nrp.instance/v1\", \"nrp.instance/v2\"}},\n    provides={\"solution\": \"nrp.solution/v1\"},\n)",
+o:[["The component needs both a v1 and a v2 instance.","An artifact name maps to one value at a time. The set means alternatives, not a pair."],
+["It accepts an <code>instance</code> artifact whose schema is either v1 or v2, and produces a <code>solution</code> in v1.","Right. <code>requires</code> maps artifact → set of accepted schema ids."],
+["It converts instances from v1 to v2.","It provides a <code>solution</code>, not an instance. A converter would provide <code>instance</code> with the new schema."],
+["The versions refer to the component's own <code>version</code> attribute.","Schema ids version the <em>data format</em>; <code>version</code> on the class versions the component's <em>behaviour</em>. They are independent."]],
+a:1,x:"Each artifact has a schema id string, <code>name/vN</code>. <code>requires</code> lists acceptable formats; <code>provides</code> declares exactly one. <code>__post_init__</code> also normalises the shorthand <code>{\"instance\": \"x/v1\"}</code> into a frozenset."},
+
+{t:"Contracts",q:"Why are schema ids plain strings rather than Python classes?",
+o:[["Strings are faster to compare than classes.","Speed is irrelevant here; the check happens once, before the run."],
+["So a reader and a solver in different modules can agree on a format without importing each other.","Right. No shared import means no coupling between, say, KHONSU and nrp packages."],
+["Because TOML can only store strings.","Specs never contain schema ids; they live in Python code in the contracts."],
+["So schemas can be validated against JSON Schema files.","KHONSU never looks inside the data. A schema id is a label, a promise, not a validator."]],
+a:1,x:"A schema id is an agreement by name. The catch: KHONSU trusts it. If your generator says <code>nrp.instance/v1</code> but emits a different shape, nothing checks the data. When you change a format, give it a new id so incompatible solvers fail at validation."},
+
+{t:"Contracts",q:"This spec is validated. What does <code>check_chain</code> report?",
+code:"[[steps]]  category = \"generator\"  # provides instance\n[[steps]]  category = \"writer\"     # requires instance + solution\n[[steps]]  category = \"method\"     # requires instance, provides solution",
+o:[["Nothing; all requirements are provided somewhere in the spec.","Order matters. <code>check_chain</code> only counts artifacts provided by <em>earlier</em> steps."],
+["\"step 'writer' requires 'solution', but no earlier step provides it\".","Right. When it reaches the writer, <code>available</code> only holds <code>instance</code>."],
+["A schema mismatch on <code>instance</code>.","The instance schema matches (both dummy.instance/v1); the problem is availability, not schema."],
+["It reorders the steps automatically.","KHONSU never reorders. It reports and lets you fix the spec."]],
+a:1,x:"<code>check_chain</code> walks the steps in execution order, keeping a dict <code>available</code> of artifact → (schema, provider). A requirement missing from that dict yields the \"no earlier step provides it\" message; a present one with the wrong schema yields the schema message."},
+
+{t:"Contracts",q:"Two method steps both provide <code>solution</code>: a constructive heuristic, then a local search that requires and provides <code>solution</code>. What happens?",
+o:[["Validation error: an artifact can only be provided once.","Nothing forbids it. The comment in the code reads \"a later step may replace an artifact\"."],
+["The later step's <code>solution</code> replaces the earlier one for every step that follows.","Right. <code>provided_by_earlier_steps[name]</code> is overwritten during checking (with a <code>UserWarning</code>) and <code>artifacts.update(produced)</code> overwrites at run time."],
+["Both solutions are kept as a list under <code>solution</code>.","It's a plain dict update: last writer wins."],
+["The writer receives whichever solution has the better objective.","KHONSU knows nothing about objectives; it's purely positional."]],
+a:1,x:"This is what makes improvement chains work: construct → improve → improve again → write. (They do need distinct <code>label</code>s, since both default to \"method\"; more on that later.)"},
+
+{t:"Runner",q:"At run time, what does a component's <code>run(ctx, inputs)</code> receive in <code>inputs</code>?",
+o:[["Every artifact produced so far.","The runner filters: <code>{k: artifacts[k] for k in p.cls.contract.requires}</code>."],
+["Only the artifacts it declared in <code>requires</code>.","Right. Undeclared dependencies are impossible to use by accident."],
+["The parsed TOML for its step.","Params arrive already built, via <code>self.params</code>, not through <code>inputs</code>."],
+["Its own previous output, for warm starts.","Nothing like that exists; each step runs once per run."]],
+a:1,x:"Giving each step only what it declared keeps contracts honest. If a component secretly needed <code>stats</code> without declaring it, it would crash right away instead of working by luck in one pipeline and breaking in another."},
+
+{t:"Runner",q:"A method declares <code>provides={\"solution\": ...}</code> but its <code>run()</code> returns <code>{\"solution\": s, \"debug\": d}</code>. What happens?",
+o:[["The extra <code>debug</code> artifact is silently ignored.","The runner compares sets exactly: <code>set(produced) != set(provides)</code>."],
+["<code>ComponentError</code>: the step returned ['debug', 'solution'] but its contract provides ['solution'].","Right. Too many keys is as wrong as too few."],
+["<code>debug</code> becomes available to later steps.","It fails before <code>artifacts.update</code> is reached."],
+["<code>CompatibilityError</code> during <code>khonsu validate</code>.","Validation can't see what <code>run()</code> will return; this is only caught at run time."]],
+a:1,x:"Two run-time guarantees back up the static check: you get only what you declared, and you must return exactly what you declared. That's why <code>JsonWriter</code> returns <code>{}</code>: its <code>provides</code> is empty. (Returning <code>None</code> is also tolerated thanks to <code>or {}</code>.)"},
+
+{t:"Registry",q:"You forgot to implement <code>run()</code> in a new <code>@register</code>ed component. When do you find out?",
+o:[["When the step runs: <code>ComponentError</code>.","It never gets that far."],
+["At import time: <code>RegistryError</code> \"class is abstract (is run() implemented?)\".","Right. <code>register</code> checks <code>inspect.isabstract(cls)</code> when the decorator runs."],
+["When you call <code>khonsu list</code> and it's missing.","It raises before it could be listed."],
+["Never; Python allows it.","<code>run</code> is an <code>@abstractmethod</code> on <code>Component(ABC)</code>, and the registry checks for it explicitly."]],
+a:1,x:"The decorator validates the class as soon as the module is imported: category and name must be strings, version an int ≥ 1, contract a <code>Contract</code>, and the class concrete. Fail early, with all problems in one message."},
+
+{t:"Registry",q:"A spec says <code>component = \"dummy.random_assign\"</code> (no <code>@</code>). Versions 1 and 2 are registered. Which one runs?",
+o:[["Version 1, the first registered.","Nothing runs: unpinned references are rejected."],
+["Version 2, the highest.","Not any more: KHONSU no longer picks \"latest\"."],
+["Validation fails: the version must be pinned.","Right. Both the spec parser and <code>Registry.get</code> reject a reference without <code>@N</code>."],
+["Both, one after the other.","One step = one component class."]],
+a:2,x:"Only <code>\"name@N\"</code> is accepted. Mandatory pinning means a later v3 can never silently change an old spec's meaning; the error message lists the available versions. The manifest records the exact <code>name@version</code>."},
+
+{t:"Registry",q:"You change the behaviour of <code>nrp</code>'s heuristic. Per KHONSU's conventions, what should you do with <code>version</code>?",
+o:[["Leave it; the code change is enough.","Then old run manifests would claim @1 for results the new code would not reproduce."],
+["Bump it (e.g. to 2), keeping the old class registered if old specs pin @1.","Right. The version is part of the run identity and of the manifest."],
+["Bump the schema id of its output instead.","Schema ids are for data format changes; behaviour changes are versioned on the component."],
+["Delete the old manifests.","Manifests are your history; the version exists precisely so they stay meaningful."]],
+a:1,x:"<code>version</code> goes into <code>_identity()</code>, so bumping it also changes the default run directory name. Registering a <em>different</em> class under the same <code>category:name@version</code> raises \"registered twice\"."},
+
+{t:"Registry",q:"You created <code>nrp/components/models/foo.py</code> with <code>@register</code>. <code>khonsu validate</code> says \"no method named 'foo'\". Most likely cause?",
+o:[["<code>@register</code> only works inside <code>khonsu/components</code>.","It works anywhere; it's just a decorator on the shared <code>REGISTRY</code>."],
+["The module is never imported, so its decorator never runs. List it (or a package that imports it) in <code>plugins</code>.","Right. Only <code>khonsu.components</code> is auto-imported; everything else comes from <code>plugins</code>."],
+["Component names can't contain dots.","<code>dummy.random_assign</code> has a dot. Names are free strings."],
+["The category must be registered first with <code>REGISTRY.add_category</code>.","No such method; categories appear automatically."]],
+a:1,x:"Registration is a side effect of importing. <code>load_builtin_components()</code> imports every module in <code>khonsu.components</code>; <code>load_plugins(spec.plugins)</code> imports yours with <code>importlib</code>. If the import fails, you get \"plugins: cannot import ...\" instead."},
+
+{t:"Params",q:"The spec has <code>n_nurse = 6</code> but the Params field is <code>n_nurses</code>. What does validation say?",
+o:[["Nothing; unknown keys are ignored and the default 5 is used.","KHONSU is strict on purpose: unknown keys are always errors."],
+["<code>steps[0].params.n_nurse: unknown parameter (did you mean 'n_nurses'?)</code>","Right. <code>difflib.get_close_matches</code> supplies the suggestion."],
+["A Python <code>TypeError</code> traceback.","<code>build_params</code> checks keys before calling the constructor, so you get a tidy message."],
+["It renames the key automatically.","It suggests, never guesses."]],
+a:1,x:"Silent typos are the classic way an experiment runs with a parameter you didn't intend. Here the typo is caught, along with every other problem in the spec, in one report."},
+
+{t:"Params",q:"<code>off_probability: float</code>. Which TOML value is <em>accepted</em> by <code>_type_ok</code>?",
+o:[["<code>off_probability = \"0.3\"</code>","A string isn't a number: rejected."],
+["<code>off_probability = 1</code>","Right. For float hints, ints are accepted (but bools are not)."],
+["<code>off_probability = true</code>","<code>bool</code> is a subclass of <code>int</code> in Python, so KHONSU excludes it explicitly."],
+["<code>off_probability = [0.3]</code>","A list isn't a float."]],
+a:1,x:"TOML distinguishes <code>1</code> from <code>1.0</code>, and forcing people to write <code>1.0</code> would be annoying, so int is allowed for float. The opposite (<code>5.0</code> for an int) is rejected. Bools are excluded because <code>isinstance(True, int)</code> is <code>True</code> in Python."},
+
+{t:"Params",q:"Where should a range rule like \"<code>off_probability</code> must be in [0, 1]\" live?",
+o:[["In the spec's <code>[run]</code> table.","The spec holds values, not rules."],
+["In <code>Params.__post_init__</code>, raising <code>ValueError</code>.","Right. <code>build_params</code> catches ValueError/TypeError and turns it into a spec problem."],
+["At the start of <code>run()</code>.","It would work, but only once the run is already underway; <code>validate</code> would pass a bad spec."],
+["In <code>params.py</code>'s <code>_SIMPLE</code> table.","That table only drives basic type checks, never ranges."]],
+a:1,x:"Validation in <code>__post_init__</code> runs during <code>plan()</code>, so <code>khonsu validate</code> catches bad ranges with no compute spent. Note: range checks only run if keys and types are fine, since <code>build_params</code> returns early on those problems."},
+
+{t:"Params",q:"In a <code>Params</code> dataclass, how do you make a parameter <em>required</em> in the spec?",
+o:[["Give it no default value.","Right. A field without a default (or default_factory) reports \"required parameter is missing\"."],
+["Annotate it as <code>Required[int]</code>.","No such mechanism in KHONSU."],
+["Set its default to <code>None</code>.","Then it's optional with default None."],
+["List it in the contract's <code>requires</code>.","<code>requires</code> is about artifacts, not parameters."]],
+a:0,x:"Defaults = optional, no default = required. A Python dataclass constraint applies: fields without defaults must come before fields with defaults."},
+
+{t:"Params",q:"Why are the <code>Params</code> dataclasses <code>frozen=True</code>?",
+o:[["Frozen dataclasses are faster to construct.","Not the reason, and the difference is negligible."],
+["So a component can't change its parameters mid-run; what's recorded in the manifest and identity hash is what was actually used.","Right. Params are part of the run's identity."],
+["TOML values are immutable.","After parsing they are ordinary Python objects."],
+["To allow multiple inheritance.","Unrelated."]],
+a:1,x:"<code>_identity()</code> hashes <code>params_to_dict(p.params)</code>, and the manifest stores them. If <code>run()</code> could mutate them, the recorded parameters could lie about the run. Same reason <code>Contract</code> is frozen."},
+
+{t:"Reproducibility",q:"A random stream is <code>ctx.rng(\"assign\")</code>. Its seed is derived from which values?",
+o:[["The global <code>random</code> state.","Exactly what KHONSU avoids: \"Never use the global random\"."],
+["SHA-256 of (run seed, step label, stream name).","Right: <code>derive_seed(self.seed, self.step, stream)</code>."],
+["Python's <code>hash((seed, label))</code>.","<code>hash()</code> of strings is randomised per process (PYTHONHASHSEED), so it wouldn't be reproducible. That's why SHA-256 is used."],
+["The current time.","That would make every run different."]],
+a:1,x:"Each (step, stream) pair gets its own independent generator. Consequence: adding a step, or adding a new stream in one step, doesn't shift the random numbers anywhere else. Renaming a step's <code>label</code> <em>does</em> change its numbers."},
+
+{t:"Reproducibility",q:"Inside one <code>run()</code>, you call <code>ctx.rng(\"demand\")</code> twice, once per loop. What do you get?",
+code:"for d in days:\n    r = ctx.rng(\"demand\").random()",
+o:[["Different numbers each call, continuing the same sequence.","<code>rng()</code> builds a <em>new</em> <code>random.Random</code> each call, from the same seed."],
+["The exact same number every iteration.","Right. A fresh generator with the same seed starts at the same place."],
+["An error: a stream can only be opened once.","No such check exists."],
+["Numbers from the global generator.","It always returns a seeded private generator."]],
+a:1,x:"Gotcha worth remembering: call <code>rng = ctx.rng(\"demand\")</code> <em>once</em>, keep it in a variable, and draw from it. Use a different stream name when you need an independent sequence."},
+
+{t:"Runner",q:"Which change gives a run a <em>different</em> default directory name <code>s&lt;seed&gt;-&lt;hash&gt;</code>?",
+o:[["Editing <code>experiment.purpose</code>.","Metadata is excluded from <code>_identity()</code>."],
+["Changing <code>output.root</code>.","Location isn't part of the identity either."],
+["Changing a step's params or pinned version.","Right. Identity = seed, plugins, and each step's label, category, name, version, params."],
+["Adding a tag.","Tags are metadata."]],
+a:2,x:"The identity hash covers what <em>determines the computation</em>. Rewording the purpose doesn't make a new experiment; changing a parameter does. With the default directory, re-running an identical computation collides with the old run directory (see the next question)."},
+
+{t:"Runner",q:"You run a spec whose run directory already exists, with no <code>--overwrite</code> and <code>on_exists = \"error\"</code>. What exit code does <code>khonsu run</code> return?",
+o:[["0, after reusing the old results.","There is no caching or reuse."],
+["1, printed as INVALID.","Right. The runner raises a plain <code>KhonsuError</code>, which the CLI maps to code 1."],
+["2, printed as FAILED.","Code 2 is reserved for <code>ComponentError</code> (a component crashed or broke its contract)."],
+["It overwrites silently.","Overwriting needs <code>on_exists = \"overwrite\"</code> or <code>--overwrite</code>, and then it deletes the old directory with <code>shutil.rmtree</code>."]],
+a:1,x:"Exit codes: 0 ok, 1 = any <code>KhonsuError</code> that isn't a ComponentError (bad spec, incompatible chain, existing directory), 2 = a component failed at run time. Useful for cluster scripts: code 1 means fix the spec, code 2 means debug the code."},
+
+{t:"Runner",q:"A component crashes in step 2 of 3. What's left in the run directory?",
+o:[["Nothing; the directory is removed on failure.","Failed runs are kept on purpose, as evidence."],
+["<code>manifest.json</code> with <code>status: \"failed\"</code> and the error, <code>metrics.json</code> with what was recorded so far, <code>run.log</code>, <code>spec.toml</code>, and hashes of any outputs written.","Right. The <code>finally</code> block always writes metrics and the final manifest."],
+["A half-written <code>manifest.json</code>.","<code>_write_json</code> writes a .tmp then <code>replace()</code>s it: atomic."],
+["Only <code>run.log</code>.","The manifest is written first (status running), then updated in <code>finally</code>."]],
+a:1,x:"The manifest's life: written with <code>status: running</code> before any step, then rewritten as <code>ok</code> or <code>failed</code> in <code>finally</code>. If the process is killed hard (e.g. a cluster time limit), you'd find <code>running</code> left over, which tells you it never finished."},
+
+{t:"Spec",q:"Two <code>[[steps]]</code> both have <code>category = \"method\"</code> and no <code>label</code>. What happens?",
+o:[["The second is auto-labelled \"method2\".","Labels default to the category, with no numbering."],
+["Spec error: \"label 'method' is used twice; set a distinct `label`\".","Right. Labels must be unique."],
+["It works; labels are cosmetic.","Labels are load-bearing: they name metrics (<code>method.unmet_demand</code>), seed RNG streams and are part of the identity."],
+["The second step replaces the first.","Duplicate labels are rejected before anything runs."]],
+a:1,x:"The label is a step's identity inside a run: <code>loud_metric(\"best\", …)</code> becomes <code>&lt;label&gt;.best</code>, and <code>ctx.rng</code> mixes the label into the seed. Two steps with the same label would mix up both."},
+
+{t:"Spec",q:"<code>experiments/a.toml</code> sets <code>output.root = \"results\"</code>. You run <code>khonsu run experiments/a.toml</code> from your home folder. Where do results go?",
+o:[["<code>~/../results</code>, relative to where you ran the command.","That's the usual pitfall KHONSU avoids: paths are not resolved from the terminal."],
+["<code>results/</code> inside the project folder that holds <code>nrp.khonsu</code>, not the spec's own folder.","Right: the project root is found by walking up from the spec to the <code>*.khonsu</code> marker."],
+["A temp directory.","Always the configured root."],
+["Relative to the KHONSU install.","The package location plays no role."]],
+a:1,x:"Resolving against the project root means the same spec writes to the same place whether you launch it from your laptop, a script, or a cluster job's working directory, and whichever experiment folder it sits in."},
+
+{t:"Errors & CLI",q:"A spec has a typo'd param <em>and</em> an incompatible chain. What does <code>khonsu validate</code> report?",
+o:[["Only the param typo; it stops at the first error.","KHONSU collects problems instead of stopping."],
+["Both, in one <code>SpecError</code> (the chain issues prefixed with \"compatibility:\").","Right. <code>plan()</code> runs check_chain on whatever resolved and merges everything."],
+["Only the compatibility error, since it's more serious.","No ranking; everything is reported."],
+["A traceback.","The CLI catches <code>KhonsuError</code> and prints it without a traceback."]],
+a:1,x:"All errors subclass <code>_ProblemList</code>, which carries a list. One validate gives you the whole to-do list rather than a fix-rerun-fix loop. If the <em>only</em> problems are compatibility issues, you get a <code>CompatibilityError</code> instead."},
+
+{t:"Errors & CLI",q:"Inside a component, how should you report progress?",
+o:[["<code>print()</code>.","<code>cli.py</code> is \"the only module that prints\"; prints from components bypass <code>run.log</code>."],
+["<code>ctx.log.info(...)</code>, and <code>ctx.loud_metric(...)</code> / <code>ctx.log_metric(...)</code> for numbers you want to analyse.","Right. The logger is <code>khonsu.&lt;label&gt;</code>, captured into <code>run.log</code>."],
+["Write to a file in the current directory.","Files belong in <code>ctx.output_dir</code>, so they're hashed in the manifest."],
+["Return them in <code>inputs</code>.","<code>inputs</code> is what you receive, not what you send."]],
+a:1,x:"Logs explain what happened; metrics are the numbers. <code>metrics.json</code> holds whatever you recorded, under <code>&lt;label&gt;.&lt;key&gt;</code>, so analysis scripts can read results across many runs without parsing logs."}
+];
+
+const S = Q.map(()=>({pick:null, order:null}));
+let cur = 0;
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const shuffle = n => { const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+S.forEach((s,i)=>s.order=shuffle(Q[i].o.length));
+
+function score(){ return S.filter((s,i)=>s.pick===Q[i].a).length; }
+function answered(){ return S.filter(s=>s.pick!==null).length; }
+
+function header(){
+  $("score").innerHTML = `<b>${score()}</b> / ${answered()}`;
+  $("prog").textContent = `${answered()} of ${Q.length} answered`;
+  $("dots").innerHTML = Q.map((q,i)=>{
+    const s=S[i], c = s.pick===null ? "" : (s.pick===q.a ? "ok" : "bad");
+    return `<button class="dot ${c} ${i===cur?"cur":""}" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`;
+  }).join("");
+}
+
+function render(){
+  header();
+  if (cur === Q.length) return results();
+  const q=Q[cur], s=S[cur], done = s.pick!==null, right = s.pick===q.a;
+  const L="ABCD";
+  $("card").className = "card fade" + (done ? " done" : "");
+  $("card").innerHTML = `
+    <div class="meta"><span class="tag">${q.t}</span><span>Question ${cur+1} of ${Q.length}</span></div>
+    <h2>${q.q}</h2>
+    ${q.code ? `<pre><code>${esc(q.code)}</code></pre>` : ""}
+    <div class="opts">${s.order.map((oi,k)=>{
+      const [txt,note]=q.o[oi];
+      let c=""; if(done){ if(oi===q.a) c="ok"; else if(oi===s.pick) c="bad"; }
+      return `<button class="opt ${c}" data-o="${oi}" ${done?"disabled":""}><span class="key">${L[k]}</span><span>${txt}</span><span class="note">${note}</span></button>`;
+    }).join("")}</div>
+    <div class="fb ${done && !right ? "bad":""}"><h3>${right ? "Correct." : "Not quite."}</h3><p>${q.x}</p></div>
+    <div class="nav">
+      <button class="btn" id="prev" ${cur===0?"disabled":""}>Previous</button>
+      <button class="btn pri" id="next">${cur===Q.length-1 ? "See results" : "Next"}</button>
+    </div>
+    <p class="hint">Keys: A–D to answer, ← → to move between questions.</p>`;
+}
+
+function results(){
+  const tags=[...new Set(Q.map(q=>q.t))];
+  const sc=score(), wrong=Q.map((q,i)=>i).filter(i=>S[i].pick!==null && S[i].pick!==Q[i].a);
+  const skipped=Q.map((q,i)=>i).filter(i=>S[i].pick===null);
+  $("card").className="card res fade";
+  $("card").innerHTML = `
+    <div class="meta"><span class="tag">Results</span><span>${answered()} of ${Q.length} answered</span></div>
+    <h2>You got ${sc} of ${Q.length} right.</h2>
+    <div class="rows">${tags.map(t=>{
+      const idx=Q.map((q,i)=>i).filter(i=>Q[i].t===t), ok=idx.filter(i=>S[i].pick===Q[i].a).length;
+      return `<div class="row"><span>${t}</span><span class="bar"><i style="width:${ok/idx.length*100}%"></i></span><span>${ok}/${idx.length}</span></div>`;
+    }).join("")}</div>
+    ${wrong.length ? `<p>To revisit: ${wrong.map(i=>`<button class="dot bad" data-i="${i}" style="vertical-align:middle">${i+1}</button>`).join(" ")}</p>` : ""}
+    ${skipped.length ? `<p class="hint">Unanswered: ${skipped.map(i=>i+1).join(", ")}</p>` : ""}
+    <div class="nav">
+      <button class="btn" id="prev">Back to question ${Q.length}</button>
+      <button class="btn pri" id="retry">${wrong.length ? "Retry the ones I missed" : "Start over"}</button>
+    </div>`;
+}
+
+document.addEventListener("click", e=>{
+  const d=e.target.closest(".dot"); if(d){ cur=+d.dataset.i; render(); return; }
+  const o=e.target.closest(".opt"); if(o && !o.disabled){ S[cur].pick=+o.dataset.o; render(); return; }
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.id==="next"){ cur=Math.min(cur+1,Q.length); render(); }
+  if(b.id==="prev"){ cur=Math.max(cur-1,0); render(); }
+  if(b.id==="retry"){
+    const wrong=Q.map((q,i)=>i).filter(i=>S[i].pick!==null && S[i].pick!==Q[i].a);
+    const reset = wrong.length ? wrong : Q.map((q,i)=>i);
+    reset.forEach(i=>{S[i].pick=null; S[i].order=shuffle(Q[i].o.length);});
+    cur=reset[0]; render();
+  }
+});
+document.addEventListener("keydown", e=>{
+  if(e.target.matches("input,textarea")) return;
+  if(e.key==="ArrowRight"){ cur=Math.min(cur+1,Q.length); render(); }
+  else if(e.key==="ArrowLeft"){ cur=Math.max(cur-1,0); render(); }
+  else if(cur<Q.length && S[cur].pick===null){
+    const k="abcd".indexOf(e.key.toLowerCase());
+    if(k>=0 && k<S[cur].order.length){ S[cur].pick=S[cur].order[k]; render(); }
+  }
+});
+render();
+}
+</script>
+</body>
+</html>

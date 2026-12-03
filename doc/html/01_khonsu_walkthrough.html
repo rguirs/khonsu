@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KHONSU walkthrough</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: a patient lab instructor. IDEA: a lab manual with exercises at the end of each chapter.
+   PICTURE: the pipeline diagram up top; exercises check instantly. COLOUR/TYPE: oxford blue, white, magenta; Red Hat.
+   LAYOUT: blue title band, sticky chapter links, one reading column up to 820px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1c3f);--ink:light-dark(#101828,#e7ecf7);
+--mute:light-dark(#5a6478,#9aa6c2);--line:light-dark(#d9deea,#22325d);--band:#0b1f4b;--mag:#e0115f;
+--ok:light-dark(#0b7a4b,#4fd69a);--okbg:light-dark(#e6f6ee,#0f3a2b);--bad:light-dark(#c0262d,#ff7a80);--badbg:light-dark(#fdecec,#3d1520);
+--code:light-dark(#f4f6fb,#0a1530);--tint:light-dark(#fdf0f5,#2a1030)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.band{background:var(--band);color:#fff;padding:clamp(26px,4vw,52px) max(5vw,16px) 26px}
+.wrap{max-width:820px;margin:0 auto}
+h1{font:700 clamp(30px,4.6vw,46px)/1.05 "Red Hat Display",sans-serif;margin:0 0 10px;text-wrap:balance}
+.band p{color:#c3cde6;margin:0;max-width:64ch}
+nav{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+@media(min-width:860px){nav .wrap{padding:8px 0}}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:8px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:var(--code);outline:none}
+main{padding:10px max(5vw,16px) 80px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3.4vw,36px);margin-top:22px}
+h2{font:700 clamp(24px,3vw,30px)/1.15 "Red Hat Display";margin:0 0 12px}
+h3{font:700 19px/1.3 "Red Hat Display";margin:28px 0 8px}
+h3.p{color:var(--mag)}
+p{margin:0 0 12px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13.5px/1.5 "Red Hat Mono",ui-monospace,monospace;margin:0 0 14px;overflow-x:auto}
+code{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.9em;background:var(--code);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+ul,ol{margin:0 0 14px;padding-left:22px}li{margin:4px 0}
+table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--mute);font-size:13.5px}
+.scroll{overflow-x:auto}
+.take{background:var(--tint);border-radius:10px;padding:12px 16px 4px;margin-top:8px}
+.take h3{margin-top:0}
+.q{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.q .qt{font-weight:500;margin-bottom:10px}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;text-align:left;width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:15.5px/1.45 "Red Hat Text";cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--mag)}.opt:disabled{cursor:default}
+.opt:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.k{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:700 12px "Red Hat Display";color:var(--mute)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{display:none;margin-top:10px;padding:10px 14px;border-radius:9px;border-left:4px solid var(--ok);background:var(--okbg);font-size:15px}
+.fb.bad{border-left-color:var(--bad);background:var(--badbg)}.done .fb{display:block}
+.score{position:fixed;right:16px;bottom:16px;background:var(--band);color:#fff;border-radius:12px;padding:8px 14px;font:500 14px "Red Hat Text";box-shadow:0 8px 24px -10px rgba(0,0,0,.5)}
+.score b{color:#ff4d8d}
+.fig svg{width:100%;height:auto;display:block}
+.cta{display:inline-block;margin-top:6px;background:var(--mag);color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:500}
+@media(max-width:600px){table{font-size:13.5px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>KHONSU, explained: a walkthrough</h1>
+<p>KHONSU runs one experiment from one TOML file. It checks everything first, then runs a list of steps in order and saves a run folder that describes itself. Each chapter covers what the code does, the design principle behind it, a real snippet with the Python technique explained, practice questions that check your answer instantly, and takeaways. About 40 minutes; then take the quiz.</p>
+</div></header>
+<nav><div class="wrap">
+<a href="#overview">Overview</a><a href="#components">1 Components</a><a href="#contracts">2 Contracts</a><a href="#registry">3 Registry</a><a href="#params">4 Params</a><a href="#spec">5 Spec</a><a href="#runner">6 Runner</a><a href="#repro">7 Reproducibility</a><a href="#errors">8 Errors</a><a href="#cheat">Cheat sheet</a>
+</div></nav>
+<main><div class="wrap">
+
+<section id="overview">
+<h2>The big picture</h2>
+<p>The whole engine is about 760 lines of standard-library Python in <code>khonsu/src/khonsu</code>. Four ideas carry it:</p>
+<ol>
+<li><b>Components</b> do the work. Each belongs to a category (generator, reader, method, writer, or any new one).</li>
+<li><b>Contracts</b> say what each component needs and produces, so bad combinations fail before running.</li>
+<li><b>The spec</b> (a TOML file) lists the steps, their parameters and the seed.</li>
+<li><b>The runner</b> validates the spec (<code>plan</code>), executes the steps (<code>run</code>) and writes the results folder.</li>
+</ol>
+<div class="fig"><svg viewBox="0 0 760 312" role="img" aria-label="Everything is checked before anything runs" font-family="Red Hat Text, sans-serif" font-size="13">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a94a8"/></marker></defs>
+<text x="20" y="32" font-size="15" font-weight="700" fill="currentColor">Everything is checked before anything runs</text>
+<g fill="none" stroke="#8a94a8" stroke-width="1.25"><path d="M180 100H204" marker-end="url(#ar)"/><path d="M364 100H388" marker-end="url(#ar)"/><path d="M548 100H572" marker-end="url(#ar)"/><path d="M468 144V184" marker-end="url(#ar)"/><path d="M216 248H292" marker-end="url(#ar)"/><path d="M464 248H540" marker-end="url(#ar)"/></g>
+<g fill="none" stroke="#8a94a8" stroke-width="1.25"><rect x="20" y="56" width="160" height="88" rx="8"/><rect x="388" y="56" width="160" height="88" rx="8"/><rect x="572" y="56" width="160" height="88" rx="8"/></g>
+<rect x="204" y="56" width="160" height="88" rx="8" fill="#e0115f" fill-opacity=".12" stroke="#e0115f" stroke-width="2"/>
+<g fill="currentColor"><text x="32" y="80" font-weight="700">Spec (TOML)</text><text x="32" y="100" font-size="11.5">seed, plugins</text><text x="32" y="116" font-size="11.5">[[steps]] + params</text><text x="32" y="132" font-size="11.5">output root</text>
+<text x="216" y="80" font-weight="700">plan()</text><text x="216" y="100" font-size="11.5">resolve components</text><text x="216" y="116" font-size="11.5">build Params</text><text x="216" y="132" font-size="11.5">check_chain</text>
+<text x="400" y="80" font-weight="700">run()</text><text x="400" y="100" font-size="11.5">identity hash</text><text x="400" y="116" font-size="11.5">steps in order</text><text x="400" y="132" font-size="11.5">finally: manifest</text>
+<text x="584" y="80" font-weight="700">Run folder</text><text x="584" y="100" font-size="11.5">spec.toml, manifest</text><text x="584" y="116" font-size="11.5">metrics.json, run.log</text><text x="584" y="132" font-size="11.5">outputs/</text></g>
+<g fill="#8a94a8" font-size="11.5"><text x="284" y="166" text-anchor="middle">problems: exit 1</text><text x="478" y="168">crash: exit 2</text></g>
+<rect x="20" y="184" width="712" height="104" rx="8" fill="#8a94a8" fill-opacity=".1" stroke="#8a94a8"/>
+<text x="36" y="206" font-weight="700" fill="currentColor">Inside run(): each step gets only what it requires</text>
+<g fill="none" stroke="#8a94a8" stroke-width="1.25"><rect x="44" y="224" width="172" height="48" rx="8"/><rect x="292" y="224" width="172" height="48" rx="8"/><rect x="540" y="224" width="172" height="48" rx="8"/></g>
+<g fill="currentColor" text-anchor="middle"><text x="130" y="252">generator</text><text x="378" y="252">method</text><text x="626" y="252">writer</text></g>
+<g fill="#8a94a8" font-size="11.5" text-anchor="middle"><text x="254" y="240">instance</text><text x="502" y="240">solution</text></g>
+</svg></div>
+<p>A spec reaches <code>run()</code> only after <code>plan()</code> finds no problems. Inside the run, steps hand artifacts forward, and the run folder is written even if the run fails.</p>
+<h3>Where each idea lives</h3>
+<div class="scroll"><table><tr><th>File</th><th>What it holds</th></tr>
+<tr><td><code>core/component.py</code></td><td><code>Component</code> base class: category, name, version, contract, Params, <code>run()</code></td></tr>
+<tr><td><code>core/contracts.py</code></td><td><code>Contract(requires, provides)</code> and <code>check_chain()</code></td></tr>
+<tr><td><code>core/registry.py</code></td><td>registry keyed by (category, name, version); plugin loading</td></tr>
+<tr><td><code>core/params.py</code></td><td>strict construction of Params from TOML values</td></tr>
+<tr><td><code>core/spec.py</code></td><td>TOML file to <code>ExperimentSpec</code> (structure only)</td></tr>
+<tr><td><code>core/context.py</code></td><td><code>RunContext</code>: seeded random streams, output folder, logger, metrics</td></tr>
+<tr><td><code>core/runner.py</code></td><td><code>plan()</code> (all checks) and <code>run()</code> (execute and persist)</td></tr>
+<tr><td><code>core/errors.py</code></td><td>exceptions that carry every problem found</td></tr>
+<tr><td><code>categories/</code></td><td>one tiny base class per category</td></tr>
+<tr><td><code>components/</code></td><td>built-in components, auto-imported</td></tr>
+<tr><td><code>cli.py</code></td><td><code>khonsu validate / run / list</code>; the only module that prints</td></tr></table></div>
+<h3 class="p">The principles behind it</h3>
+<div class="scroll"><table><tr><th>Principle</th><th>What it means</th><th>Where KHONSU applies it</th></tr>
+<tr><td>Fail fast, report everything</td><td>Find errors before spending compute, list them all</td><td><code>plan()</code>, <code>_ProblemList</code>, <code>build_params</code>, <code>@register</code></td></tr>
+<tr><td>Open/closed</td><td>Extend by adding files, not editing the core</td><td>category bases, registry, <code>[[steps]]</code></td></tr>
+<tr><td>Inversion of control</td><td>The framework owns the loop and calls your code</td><td><code>@register</code>, <code>load_plugins</code>, runner calling <code>run()</code></td></tr>
+<tr><td>Design by contract</td><td>Parts state needs and promises; both are checked</td><td><code>Contract</code>, <code>check_chain</code>, run-time key checks</td></tr>
+<tr><td>Parse, don't validate</td><td>Turn untrusted input into a trusted typed object once</td><td><code>load_spec</code>, <code>build_params</code></td></tr>
+<tr><td>Immutability</td><td>Validated configuration can't change afterwards</td><td>frozen dataclasses, <code>frozenset</code></td></tr>
+<tr><td>Separation of concerns</td><td>One job per module</td><td><code>spec.py</code> vs <code>runner.py</code>; only <code>cli.py</code> prints</td></tr>
+<tr><td>Reproducibility by construction</td><td>Determinism is derived, not hoped for</td><td><code>derive_seed</code>, identity hash, manifest</td></tr></table></div>
+<h3>Check yourself</h3>
+<div data-q="0"></div><div data-q="1"></div>
+<div class="take"><h3>Takeaways</h3><ul>
+<li>KHONSU = components + contracts + a spec + a runner; everything else supports those four.</li>
+<li>When reading any KHONSU function, ask which principle it serves.</li>
+<li>New features arrive as new files (components, categories, plugins), not edits to <code>core/</code>.</li></ul></div>
+</section>
+
+<section id="components">
+<h2>1. Components and categories</h2>
+<p>A component subclasses a <b>category base</b> and fills in five things:</p>
+<pre><code>@register
+class Tabu(Method):                      # category = "method", from the base
+    """One-line description shown in `khonsu list`."""
+    name = "thesis.tabu"                 # unique within the category
+    version = 1                          # bump when behaviour changes
+    contract = Contract(requires={"instance": "nrp.instance/v1"},
+                        provides={"solution": "nrp.solution/v1"})
+
+    @dataclass(frozen=True)
+    class Params:
+        iterations: int = 1000           # no default = required in the spec
+        def __post_init__(self):
+            if self.iterations &lt; 1:
+                raise ValueError("iterations must be &gt;= 1")
+
+    def run(self, ctx, inputs):          # inputs = ONLY what `requires` lists
+        rng = ctx.rng("search")
+        ...
+        return {"solution": ...}         # EXACTLY what `provides` lists</code></pre>
+<p>A category base is three lines, <code>class Method(Component): category = "method"</code>, and adds nothing else.</p>
+<p><b>New categories are cheap.</b> The core never lists categories; the registry computes them from what is registered. <code>components/dummy_stats.py</code> defines a <code>Stats</code> base and a component in one file, and nothing else changes.</p>
+<p><b>Steps are a list, not fixed slots.</b> A fixed reader → solver → writer pipeline would need core changes for every new kind of step. With <code>[[steps]]</code>, a validator, converter or second improvement method is just one more entry; contracts decide if the order makes sense.</p>
+<h3 class="p">Principle at work: inversion of control</h3>
+<p>"Don't call us, we'll call you." The runner owns the loop and calls your <code>run()</code> with exactly the inputs it promised. This is the <b>template method</b> idea: the framework fixes the skeleton (validate → build params → run → check outputs → persist) and components fill in one hole. Because every component has the same shape, the runner treats a generator, a solver and a writer identically: <b>polymorphism</b> replaces a long <code>if category == ...</code> chain.</p>
+<h3>Technique spotlight: class-level declarations with <code>ClassVar</code> and <code>ABC</code></h3>
+<pre><code>class Component(ABC):
+    category: ClassVar[str]
+    name: ClassVar[str]
+    version: ClassVar[int] = 1
+    contract: ClassVar[Contract] = Contract()
+
+    @dataclass(frozen=True)
+    class Params:          # a nested class used as a namespace
+        pass
+
+    def __init__(self, params):
+        self.params = params
+
+    @abstractmethod
+    def run(self, ctx, inputs: dict) -&gt; dict: ...</code></pre>
+<ul>
+<li><b>Metadata lives on the class.</b> <code>plan()</code> reads <code>cls.contract</code>, <code>cls.Params</code>, <code>cls.version</code> without creating an object. Objects are only built at run time: <code>p.cls(p.params).run(ctx, inputs)</code>.</li>
+<li><b><code>ClassVar[...]</code></b> marks class-level constants, not per-instance fields.</li>
+<li><b>A nested <code>Params</code></b> keeps parameters next to the code, with a no-parameter default subclasses override.</li>
+<li><b><code>ABC</code> + <code>@abstractmethod</code></b> make a class without <code>run()</code> abstract; the registry refuses it via <code>inspect.isabstract</code>.</li>
+<li><b>The shared default <code>Contract()</code> is safe</b> because <code>Contract</code> is frozen.</li></ul>
+<h3>Check yourself</h3>
+<div data-q="2"></div><div data-q="3"></div><div data-q="4"></div>
+<div class="take"><h3>Takeaways</h3><ul>
+<li>A component = class-level declarations (name, version, contract, Params) + one <code>run()</code>.</li>
+<li>The runner owns control flow; components never call each other.</li>
+<li>Metadata on the class lets KHONSU check everything before creating a single object.</li></ul></div>
+</section>
+
+<section id="contracts">
+<h2>2. Contracts and artifacts</h2>
+<p>Steps talk only through named <b>artifacts</b> (<code>instance</code>, <code>solution</code>, <code>stats</code>…). Each carries a <b>schema id</b>, a string like <code>nrp.instance/v1</code> naming its data format and version.</p>
+<pre><code>Contract(
+    requires={"instance": {"nrp.instance/v1", "nrp.instance/v2"}},  # either is fine
+    provides={"solution": "nrp.solution/v1"},                      # exactly one
+)</code></pre>
+<ul>
+<li><code>requires</code>: artifact → <b>set of accepted</b> schemas (a single string is shorthand).</li>
+<li><code>provides</code>: artifact → <b>one</b> schema.</li>
+<li>Schema ids version the <i>data</i>; the class <code>version</code> versions the <i>behaviour</i>.</li></ul>
+<p><b>Why strings?</b> A reader and a solver in different packages agree on a format by name, without importing each other. KHONSU never inspects the data, so when a format changes, give it a new id.</p>
+<p><b><code>check_chain</code> walks the steps in order</b>, keeping a dict of what's available so far. For each step it checks every requirement (missing → "no earlier step provides it"; wrong schema → mismatch), then adds the step's <code>provides</code>, overwriting same-name artifacts (linear pipeline; each overwrite emits a <code>UserWarning</code> that never blocks the run). So <b>order matters</b>, and <b>a later step can replace an artifact</b> (construct → improve → improve again).</p>
+<p><b>Run-time guarantees:</b> each step receives only the artifacts in <code>requires</code>, and must return exactly <code>provides</code>, or the runner raises <code>ComponentError</code>. A writer with empty <code>provides</code> returns <code>{}</code>.</p>
+<h3 class="p">Principle at work: design by contract, enforced twice</h3>
+<p><b>Statically</b>, <code>check_chain</code> simulates the pipeline from declarations alone, before any compute, catching wrong <i>wiring</i>. <b>Dynamically</b>, the runner filters inputs and verifies returned keys, catching a component that <i>lies</i>. Schema ids give <b>loose coupling</b>: packages share a vocabulary, not a class.</p>
+<h3>Technique spotlight: normalising a frozen dataclass</h3>
+<pre><code>@dataclass(frozen=True)
+class Contract:
+    requires: dict = field(default_factory=dict)
+    provides: dict = field(default_factory=dict)
+
+    def __post_init__(self):
+        norm = {k: frozenset([v] if isinstance(v, str) else v)
+                for k, v in self.requires.items()}
+        object.__setattr__(self, "requires", norm)</code></pre>
+<ul>
+<li><b><code>field(default_factory=dict)</code></b>: a plain <code>= {}</code> is refused by dataclasses (it would be one dict shared by all instances).</li>
+<li><b><code>object.__setattr__</code></b>: a frozen dataclass's own setter raises <code>FrozenInstanceError</code>; calling the base one directly is the idiom for normalising once in <code>__post_init__</code>.</li>
+<li><b>Why wrap the string?</b> <code>frozenset("x/v1")</code> gives <code>{'x','/','v','1'}</code>; <code>frozenset(["x/v1"])</code> gives the set you meant.</li>
+<li>Run time side: <code>inputs = {k: artifacts[k] for k in requires}</code> and <code>set(produced) != set(provides)</code>.</li></ul>
+<h3>Check yourself</h3>
+<div data-q="5"></div><div data-q="6"></div><div data-q="7"></div>
+<div class="take"><h3>Takeaways</h3><ul>
+<li>Static check = wiring before running; dynamic check = honesty while running.</li>
+<li>Schema ids decouple packages; new format → new id.</li>
+<li>Frozen dataclasses: <code>default_factory</code> for mutable defaults, <code>object.__setattr__</code> to normalise.</li></ul></div>
+</section>
+
+<section id="registry">
+<h2>3. Registry, versions and plugins</h2>
+<p>The registry is a dict: <code>(category, name)</code> → <code>{version: class}</code>. <code>@register</code> checks the class at <b>import time</b> (strings for category and name, <code>version</code> ≥ 1, a real <code>Contract</code>, not abstract) and raises <code>RegistryError</code> with every problem. A different class under the same <code>category:name@version</code> is "registered twice".</p>
+<div class="scroll"><table><tr><th>In the spec</th><th>Resolves to</th></tr>
+<tr><td><code>component = "dummy.random_assign"</code></td><td>rejected: the version must be pinned (the error lists the available versions)</td></tr>
+<tr><td><code>component = "dummy.random_assign@1"</code></td><td>exactly version 1 (error if missing)</td></tr></table></div>
+<p>Pinning is mandatory, so an old spec never changes meaning when a new version appears. When behaviour changes, bump <code>version</code> and keep the old class registered if old specs pin it.</p>
+<p><b>Registration only happens on import.</b> <code>load_builtin_components()</code> imports every module in <code>khonsu.components</code>; <code>load_plugins</code> imports the spec's <code>plugins = ["nrp.components"]</code>. "No method named 'foo'" usually means foo's module is never imported.</p>
+<h3 class="p">Principle at work: registry pattern and dependency direction</h3>
+<p><code>nrp</code> imports <code>khonsu</code>; <code>khonsu</code> never imports <code>nrp</code>. It receives module names as strings and loads them with <code>importlib</code>, so the framework stays reusable. Registration as an import side effect costs something (an unimported module is invisible) but buys <b>fail fast</b>: a broken class fails when its module loads, not hours into a cluster job.</p>
+<h3>Technique spotlight: a validating class decorator</h3>
+<pre><code>def register(self, cls):
+    ...                               # collect problems, raise RegistryError
+    versions = self._items.setdefault((cls.category, cls.name), {})
+    versions[cls.version] = cls
+    return cls                        # a class decorator must give the class back
+
+register = REGISTRY.register          # a bound method used as a decorator
+name, _, ver = ref.partition("@")</code></pre>
+<ul>
+<li><b>Class decorators</b>: whatever they return replaces the name; no <code>return cls</code> → your class becomes <code>None</code>.</li>
+<li><b>Bound method as decorator</b>: <code>register</code> carries <code>self</code> (the global registry).</li>
+<li><b><code>dict.setdefault(key, {})</code></b>: get-or-create a nested dict in one line.</li>
+<li><b><code>str.partition("@")</code></b> never raises: <code>"a"</code> → <code>("a", "", "")</code>, unlike <code>split</code> + unpacking.</li>
+<li><b><code>pkgutil.iter_modules</code> + <code>importlib.import_module</code></b>: load every file in a package by name.</li></ul>
+<h3>Check yourself</h3>
+<div data-q="8"></div><div data-q="9"></div><div data-q="10"></div>
+<div class="take"><h3>Takeaways</h3><ul>
+<li>Dependencies point into KHONSU, never out; plugins connect through strings.</li>
+<li>A class decorator can validate and record a class, but must return it.</li>
+<li><code>partition</code>, <code>setdefault</code>, <code>importlib</code>: small tools that remove whole classes of bugs.</li></ul></div>
+</section>
+
+<section id="params">
+<h2>4. Params: strict on purpose</h2>
+<p><code>build_params()</code> turns <code>[steps.params]</code> into a frozen <code>Params</code> in two stages. <b>Keys and types</b>: unknown keys (with a "did you mean"), missing required fields and wrong types are all collected; if any, it stops. <b>Construction</b>: <code>Params(**raw)</code> runs your <code>__post_init__</code>, and a <code>ValueError</code> there becomes a spec problem.</p>
+<div class="scroll"><table><tr><th>Field type</th><th>Accepts</th><th>Rejects</th></tr>
+<tr><td><code>float</code></td><td><code>0.3</code>, <code>1</code></td><td><code>true</code>, <code>"0.3"</code></td></tr>
+<tr><td><code>int</code></td><td><code>5</code></td><td><code>5.0</code>, <code>true</code></td></tr>
+<tr><td><code>str</code>, <code>list</code>, <code>dict</code></td><td>that type</td><td>anything else</td></tr>
+<tr><td>complex hints</td><td>anything</td><td>check yourself in <code>__post_init__</code></td></tr></table></div>
+<p>Default = optional, no default = required. Range checks go in <code>__post_init__</code>. <code>frozen=True</code> because params go into the manifest and identity hash.</p>
+<h3 class="p">Principle at work: parse, don't validate</h3>
+<p>TOML values are untrusted. Rather than <code>if</code> checks scattered through the solver, KHONSU converts them <b>once, at the boundary</b> into a typed, immutable object; if it exists, it is valid. And <b>error UX</b>: every problem, with location (<code>steps[1].params.n_nurse</code>) and a suggestion.</p>
+<h3>Technique spotlight: introspecting a dataclass</h3>
+<pre><code>fields = {f.name: f for f in dataclasses.fields(params_cls)}
+hints = typing.get_type_hints(params_cls)
+has_default = (f.default is not dataclasses.MISSING
+               or f.default_factory is not dataclasses.MISSING)
+close = difflib.get_close_matches(key, fields, n=1)</code></pre>
+<ul>
+<li><b><code>dataclasses.MISSING</code></b> is a <b>sentinel</b> for "no default"; <code>None</code> can't be, because it's a valid default.</li>
+<li><b><code>get_type_hints</code></b> resolves string annotations (e.g. <code>from __future__ import annotations</code>).</li>
+<li><b><code>get_origin(list[str])</code></b> is <code>list</code>: only the outer type is checked.</li>
+<li><b><code>not isinstance(v, bool)</code></b>: <code>bool</code> subclasses <code>int</code>.</li>
+<li><b><code>difflib</code></b> gives friendly suggestions with no dependency.</li></ul>
+<h3>Check yourself</h3>
+<div data-q="11"></div><div data-q="12"></div><div data-q="13"></div>
+<div class="take"><h3>Takeaways</h3><ul>
+<li>Convert untrusted input into a typed, immutable object once; trust it afterwards.</li>
+<li>Sentinels mean "nothing given" where <code>None</code> is a real value.</li>
+<li>Good errors are a feature: all of them, located, with a suggestion.</li></ul></div>
+</section>
+
+<section id="spec">
+<h2>5. The spec file</h2>
+<pre><code>schema = "khonsu_std"              # required; selects the spec format
+plugins = ["nrp.components"]      # optional
+
+[experiment]                        # metadata: NOT part of the run identity
+name = "dummy-baseline"
+purpose = "Why this run exists"     # required
+
+[run]
+seed = 42                           # required, int &gt;= 0
+
+[output]
+root = "results"                    # relative to the project root (nrp.khonsu)
+run_id = "baseline"                 # optional; default s&lt;seed&gt;-&lt;hash&gt;
+on_exists = "error"                 # or "overwrite"
+
+[[steps]]
+category = "generator"
+component = "dummy.random_instance@1"
+label = "instance"                  # optional; default = the category
+[steps.params]
+n_nurses = 6</code></pre>
+<ul>
+<li><b>Unknown keys are errors</b> at every level, with the allowed list.</li>
+<li><b>Labels must be unique</b>: two <code>method</code> steps need distinct labels (they prefix metrics, seed streams and are part of the identity).</li>
+<li><b>Paths are relative to the project root</b>: the folder holding the <code>&lt;name&gt;.khonsu</code> marker. <code>output.root</code> and input paths such as <code>path</code> both start there, so the command works from any folder or cluster job.</li></ul>
+<h3 class="p">Principle at work: configuration as versioned data</h3>
+<p>An experiment is <b>data, not code</b>: diffable, copyable, script-generated for sweeps. A <b>whitelist</b> (<code>_ALLOWED</code>) blocks silent typos; <b><code>schema</code></b> names the format and picks its parser from <code>SUPPORTED_SCHEMAS</code> before anything else is read; <b>location independence</b> fixes paths. And <b>separation of concerns</b>: <code>spec.py</code> checks structure only; resolving components is the runner's job.</p>
+<h3>Technique spotlight: a helper with an Ellipsis sentinel</h3>
+<pre><code>def _get(table, key, typ, where, problems, default=..., required=False):
+    if key not in table:
+        if required:
+            problems.append(f"{where}.{key}: required")
+        return None if default is ... else default
+    ...
+
+label = _get(s, "label", str, w, p, None) or cat or f"step{i}"</code></pre>
+<ul>
+<li><b><code>default=...</code></b>: Ellipsis as a "no default given" sentinel, since <code>None</code> is meaningful (e.g. <code>run_id</code>).</li>
+<li><b>A shared <code>problems</code> list</b> collects issues; one <code>SpecError</code> at the end.</li>
+<li><b><code>a or b or c</code></b>: first truthy value, for fallbacks.</li>
+<li><b><code>tomllib</code></b> is standard library since 3.11.</li></ul>
+<h3>Check yourself</h3>
+<div data-q="14"></div><div data-q="15"></div><div data-q="16"></div>
+<div class="take"><h3>Takeaways</h3><ul>
+<li>A spec is versioned data: whitelisted keys, a format version, paths relative to itself.</li>
+<li>Structure checks and component resolution live in different modules on purpose.</li>
+<li>Collect problems into a list and raise once.</li></ul></div>
+</section>
+
+<section id="runner">
+<h2>6. The runner: plan, then run</h2>
+<p><b><code>plan(spec)</code></b>: import built-ins and plugins → look up each step's class and build its Params → run <code>check_chain</code> on everything that resolved → raise one <code>SpecError</code> (chain issues appended) or, if only the chain is wrong, <code>CompatibilityError</code>.</p>
+<p><b><code>run(spec_path)</code></b>: compute the <b>identity hash</b> (seed, plugins, and per step label + category + name + version + params; not metadata or output location) → refuse an existing folder unless overwrite → copy spec, write manifest <code>running</code>, attach log → run each step → in <code>finally</code>, always write metrics, status, output hashes.</p>
+<div class="scroll"><table><tr><th>File</th><th>Contents</th></tr>
+<tr><td><code>spec.toml</code></td><td>byte-for-byte copy of the experiment</td></tr>
+<tr><td><code>manifest.json</code></td><td>status, seed, identity, each step's name@version, params, contract, seconds, environment, output SHA-256s</td></tr>
+<tr><td><code>metrics.json</code></td><td>latest value per key from <code>ctx.loud_metric</code>, as <code>{value, iter}</code></td></tr>
+<tr><td><code>run.log</code></td><td>the log</td></tr>
+<tr><td><code>outputs/</code></td><td>whatever writers produced</td></tr></table></div>
+<p>A run killed from outside (e.g. a cluster time limit) never reaches <code>finally</code>, so its manifest still says <code>running</code>.</p>
+<h3 class="p">Principle at work: plan/apply and provenance</h3>
+<p>Two phases, like a compiler or Terraform's plan/apply. Phase two focuses on <b>provenance</b>: every run folder explains itself, even on failure. The identity hash is <b>content addressing</b>: same computation, same name.</p>
+<h3>Technique spotlight: robust persistence</h3>
+<pre><code>def _write_json(path, data):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
+    tmp.replace(path)                      # atomic rename
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 &lt;&lt; 16), b""):
+            h.update(chunk)
+    return h.hexdigest()</code></pre>
+<ul>
+<li><b>Atomic write</b>: temp file + <code>replace()</code>; readers never see half a file.</li>
+<li><b><code>iter(callable, sentinel)</code></b>: calls until it returns the sentinel; 64 KiB chunks, constant memory.</li>
+<li><b><code>sort_keys=True</code></b> in the identity: same content, same hash, whatever the key order.</li>
+<li><b><code>default=str</code></b>: un-encodable values become strings instead of crashing.</li>
+<li><b><code>except</code> re-raises, <code>finally</code> always persists</b>; <b><code>raise … from exc</code></b> keeps the original as <code>__cause__</code>.</li></ul>
+<h3>Check yourself</h3>
+<div data-q="17"></div><div data-q="18"></div><div data-q="19"></div>
+<div class="take"><h3>Takeaways</h3><ul>
+<li>Check everything first, then execute; record everything even on failure.</li>
+<li>Atomic writes and streaming hashes are cheap and make results trustworthy.</li>
+<li>Deterministic hashes need canonical serialisation.</li></ul></div>
+</section>
+
+<section id="repro">
+<h2>7. Reproducibility: random streams, metrics, logs</h2>
+<p><b><code>ctx.rng(stream)</code></b> returns a new <code>random.Random</code> seeded from SHA-256(run seed : step label : stream name). SHA-256, not <code>hash()</code>, because string hashing is randomised per process. Each (step, stream) is independent; renaming a label changes its numbers. <b>Gotcha:</b> two <code>ctx.rng("x")</code> calls give the same numbers; create once, keep the variable.</p>
+<p><b><code>ctx.loud_metric(key, v)</code></b> stores the latest <code>{value, iter}</code> under <code>"&lt;label&gt;.&lt;key&gt;"</code> in <code>metrics.json</code>; <b><code>ctx.log_metric(key, v)</code></b> keeps every value as an <code>@</code>-prefixed JSON line in <code>run.log</code>. <b><code>ctx.log</code></b> is <code>khonsu.&lt;label&gt;</code> and goes to <code>run.log</code>; never <code>print()</code>. Files go in <code>ctx.output_dir</code>.</p>
+<h3 class="p">Principle at work: derive, don't share</h3>
+<p>One shared generator couples every step: one extra draw shifts everything downstream. KHONSU <b>derives</b> independent seeds, so "I changed X and only X changed" holds. <b>Namespacing by label</b> runs through metrics, loggers and seeds. The context is <b>dependency injection</b>: everything a component needs is handed to it.</p>
+<h3>Technique spotlight: hashing to integers and the logging tree</h3>
+<pre><code>def derive_seed(seed: int, *names: str) -&gt; int:
+    data = ":".join([str(seed), *names]).encode()
+    return int.from_bytes(hashlib.sha256(data).digest()[:8], "big")
+
+self.log = logging.getLogger(f"khonsu.{step}")   # child of "khonsu"
+self._metrics = metrics                           # the runner's own dict</code></pre>
+<ul>
+<li><b><code>*names</code></b> packs extra args; <code>[str(seed), *names]</code> unpacks them.</li>
+<li><b><code>int.from_bytes(digest[:8], "big")</code></b>: a stable 64-bit seed.</li>
+<li><b>Logger tree</b>: <code>khonsu.method</code> propagates to <code>khonsu</code>, where the run's file handler lives.</li>
+<li><b>Shared mutable dict on purpose</b>: <code>loud_metric</code> mutates the runner's dict.</li>
+<li><b>Handler removed in <code>finally</code></b>, so a second run in one process doesn't write into the first log.</li></ul>
+<h3>Check yourself</h3>
+<div data-q="20"></div><div data-q="21"></div><div data-q="22"></div>
+<div class="take"><h3>Takeaways</h3><ul>
+<li>Derive independent seeds per (step, stream); never share one generator.</li>
+<li>Namespacing by label keeps metrics, logs and seeds apart.</li>
+<li>Inject dependencies through a context instead of globals.</li></ul></div>
+</section>
+
+<section id="errors">
+<h2>8. Errors and exit codes</h2>
+<div class="scroll"><table><tr><th>Exception</th><th>Raised when</th><th>CLI</th><th>Exit</th></tr>
+<tr><td><code>SpecError</code></td><td>bad TOML, keys, params, unknown component (+ chain issues)</td><td>INVALID</td><td>1</td></tr>
+<tr><td><code>CompatibilityError</code></td><td>only the chain is wrong</td><td>INVALID</td><td>1</td></tr>
+<tr><td><code>RegistryError</code></td><td>broken class at import, failed lookup</td><td>INVALID</td><td>1</td></tr>
+<tr><td><code>KhonsuError</code></td><td>run folder already exists</td><td>INVALID</td><td>1</td></tr>
+<tr><td><code>ComponentError</code></td><td>component raised, or returned wrong keys</td><td>FAILED</td><td>2</td></tr></table></div>
+<p>For cluster scripts: <b>1 = fix the spec or setup, 2 = debug the code</b>. Several specs → the worst code.</p>
+<h3 class="p">Principle at work: errors as a typed interface</h3>
+<p>Each exception type maps to an action. Only <code>cli.py</code> turns them into text and exit codes: the core raises, the edge presents. A sweep script can catch <code>ComponentError</code> and carry on, with nothing printing behind its back.</p>
+<h3>Technique spotlight: exception hierarchies and <code>except</code> order</h3>
+<pre><code>class _ProblemList(KhonsuError):
+    title = "Problems"
+    def __init__(self, problems):
+        self.problems = problems
+        super().__init__(self.title + ":\n" + "\n".join(f"  - {p}" for p in problems))
+
+class SpecError(_ProblemList): title = "Invalid experiment spec"
+
+try: ...
+except ComponentError: code = max(code, 2)   # the subclass first
+except KhonsuError:    code = max(code, 1)   # then its base</code></pre>
+<ul>
+<li>Subclasses override only <code>title</code>; the base builds the message.</li>
+<li>The underscore marks <code>_ProblemList</code> as private.</li>
+<li><code>except</code> clauses run top to bottom; subclass first.</li>
+<li><code>self.problems</code> keeps the raw list for scripts.</li></ul>
+<h3>Check yourself</h3>
+<div data-q="23"></div><div data-q="24"></div>
+<div class="take"><h3>Takeaways</h3><ul>
+<li>Exception types are API: one type per action the user should take.</li>
+<li>Raise in the core, present at the edge.</li>
+<li>Order <code>except</code> from most specific to most general.</li></ul></div>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<pre><code>khonsu list                          # registered components + contracts
+khonsu validate experiments/*.toml   # plan() only: runs nothing
+khonsu run experiments/a.toml        # plan() + run(); --overwrite replaces a run</code></pre>
+<ol>
+<li>Step <b>order</b> matters; a later step can <b>replace</b> an artifact.</li>
+<li><code>run()</code> receives <b>only</b> <code>requires</code> and must return <b>exactly</b> <code>provides</code>.</li>
+<li>A forgotten <code>run()</code> fails at <b>import</b> time.</li>
+<li>Components outside <code>khonsu.components</code> need <b><code>plugins</code></b>.</li>
+<li><code>1</code> is a valid float; <code>true</code> is never a number; <code>5.0</code> is not an int.</li>
+<li>Two <code>ctx.rng("x")</code> calls give the <b>same</b> numbers.</li>
+<li>Purpose/tags don't change the identity; params, versions, labels, seed do.</li>
+<li>Existing run folder = exit <b>1</b>; crashing component = exit <b>2</b>.</li></ol>
+<p>Ready? Open <code>02_khonsu_quiz.html</code> (in this same folder) for the 24-question quiz.</p>
+</section>
+</div></main>
+<div class="score" id="score">Exercises: <b>0</b> / 0</div>
+<script>
+{
+const Q=[
+["<code>khonsu validate</code> catches an out-of-range parameter without running anything. Which two principles make that possible?",["Immutability and separation of concerns","Fail fast and parse-don't-validate","Open/closed and inversion of control","Design by contract and reproducibility"],1,"Range checks run in <code>__post_init__</code> while <code>plan()</code> builds Params (parse, don't validate), before any compute (fail fast). Contracts check wiring, not values."],
+["You add a new \"validator\" category. How many existing files must change?",["0","1 (<code>registry.py</code>)","2 (<code>registry.py</code> and <code>spec.py</code>)","3, including <code>runner.py</code>"],0,"A new base class and its components live in new files; categories are derived from what is registered. <code>_ALLOWED</code> lists TOML keys, not category values."],
+["Why can <code>plan()</code> check every contract without creating any component object?",["It creates temporary dummy instances","Contracts are written in the TOML spec","<code>check_chain</code> calls <code>run()</code> with empty inputs","Contracts are declared as class attributes"],3,"<code>contract</code> is a class attribute, so <code>plan()</code> reads <code>cls.contract</code> with no instance."],
+["Who calls a component's <code>run()</code>?",["Its own <code>__init__</code>","The registry, at import time","The runner, inside its step loop","<code>cli.py</code> directly"],2,"The runner's loop calls <code>p.cls(p.params).run(ctx, inputs)</code>: inversion of control."],
+["Why is it safe for all components to share the single default <code>Contract()</code> object?",["<code>Contract</code> is a frozen dataclass, so it can't be mutated","Python copies class attributes per subclass","Each component overrides it anyway","It isn't safe; it's a latent bug"],0,"Subclasses don't get copies of class attributes; they all reach the same object. Only safe because it's frozen."],
+["Without the <code>isinstance(v, str)</code> check, what would <code>requires={\"instance\": \"x/v1\"}</code> become?",["<code>{\"instance\": \"x/v1\"}</code>, unchanged","<code>{\"instance\": frozenset({\"x/v1\"})}</code>","A <code>TypeError</code>","<code>{\"instance\": frozenset({\"x\", \"/\", \"v\", \"1\"})}</code>"],3,"<code>frozenset(\"x/v1\")</code> iterates the characters. That's why the code wraps a lone string in a list."],
+["Why <code>object.__setattr__(self, \"requires\", norm)</code> instead of <code>self.requires = norm</code>?",["It's faster","<code>self.requires</code> is a <code>ClassVar</code>","To skip type checking","Assignment on a frozen dataclass raises <code>FrozenInstanceError</code>"],3,"The frozen <code>__setattr__</code> refuses; the base <code>object.__setattr__</code> bypasses it, once, during initialisation."],
+["A component declares <code>provides={\"solution\": ...}</code> but returns <code>{}</code>. Which check catches it?",["<code>check_chain</code>, during validate","The runner's key comparison, at run time","The registry, at import","None; a later step will crash"],1,"<code>check_chain</code> only sees declarations. The runner compares <code>set(produced)</code> with <code>set(provides)</code> after each step."],
+["If <code>register</code> ended without <code>return cls</code>, what would <code>RandomInstance</code> be after its class statement?",["<code>None</code>","The class, unchanged","The registry","A <code>RegistryError</code> is raised"],0,"A decorator's return value replaces the name; a function without <code>return</code> returns <code>None</code>."],
+["What does <code>\"dummy.random_assign\".partition(\"@\")</code> return?",["<code>[\"dummy.random_assign\"]</code>","<code>(\"\", \"\", \"dummy.random_assign\")</code>","A <code>ValueError</code>","<code>(\"dummy.random_assign\", \"\", \"\")</code>"],3,"<code>partition</code> always returns 3 parts; with no separator, the whole string comes first."],
+["Why does KHONSU receive plugins as module-name strings instead of importing <code>nrp</code> itself?",["Strings are faster to import","TOML can't hold Python objects, and that's the only reason","So the framework never depends on your package; the spec decides what to load","To allow circular imports"],2,"KHONSU stays independent of your code; <code>importlib</code> loads what the spec names."],
+["Why compare defaults against <code>dataclasses.MISSING</code> instead of <code>None</code>?",["<code>None</code> is a legitimate default, so it can't mean \"no default\"","<code>MISSING</code> is faster to compare","Dataclasses forbid <code>None</code> defaults","For Python 3.8 compatibility"],0,"A unique sentinel is needed where <code>None</code> is a real value."],
+["A field is <code>names: list[str]</code>. The spec gives <code>names = [\"a\", 1]</code>. What happens?",["Rejected: element 1 is not a <code>str</code>","Accepted: only the outer <code>list</code> type is checked","Converted to <code>[\"a\", \"1\"]</code>","Rejected: TOML lists must be homogeneous"],1,"<code>get_origin(list[str])</code> is <code>list</code>; check elements yourself in <code>__post_init__</code>."],
+["A step has two unknown keys and one missing required param. How many problems are reported?",["1, the first one found","2, only the unknown keys","1, the missing param","3, all of them"],3,"They are collected in the same pass and returned together."],
+["Why does <code>_get</code> use <code>default=...</code> rather than <code>default=None</code>?",["Ellipsis is faster than None","It's a type hint","To tell \"no default given\" apart from a real default of <code>None</code>","TOML has no null value"],2,"<code>run_id</code> legitimately defaults to <code>None</code>, so another marker is needed."],
+["You add <code>seeds = [1, 2, 3]</code> under <code>[run]</code> hoping for three runs. What happens?",["Validation error: unknown key 'seeds'","Three runs are created","Only the first seed is used","It is ignored"],0,"<code>[run]</code> allows only <code>seed</code>. No built-in sweeps: generate one spec per seed."],
+["What is <code>schema = \"khonsu_std\"</code> for?",["The KHONSU package version","The first component's version","The TOML language version","It names the spec format, so the matching parser is chosen and an unknown format is rejected instead of misread"],3,"It selects the spec format itself (see <code>SUPPORTED_SCHEMAS</code>)."],
+["What does <code>iter(lambda: f.read(1 &lt;&lt; 16), b\"\")</code> produce?",["Successive 64 KiB chunks until a read returns empty bytes","The whole file at once","An infinite loop","Lines of the file"],0,"Two-argument <code>iter</code> calls the function until it returns the sentinel."],
+["Why <code>sort_keys=True</code> when computing the identity hash?",["Readability of the manifest","JSON requires sorted keys","So equal content always gives the same hash, whatever the key order","To speed up hashing"],2,"Key order would otherwise change the text and the hash."],
+["Why write the manifest to <code>.tmp</code> and then <code>replace()</code> it?",["Windows can't overwrite files","A crash mid-write can never leave a truncated manifest","To keep a backup copy","<code>.tmp</code> files are excluded from hashes"],1,"<code>replace()</code> is an atomic rename."],
+["<code>ctx.log</code> is <code>getLogger(\"khonsu.method\")</code> but the file handler is on <code>\"khonsu\"</code>. Why do messages reach <code>run.log</code>?",["The runner copies them at the end","<code>getLogger</code> returns the same object for both","They don't","Child loggers propagate records to their parent's handlers"],3,"Dotted names form a tree; records propagate upward."],
+["How does the runner get the values recorded with <code>ctx.loud_metric</code>?",["<code>run()</code> returns them","Written to a file and read back","The context mutates the same dict object the runner passed in","Through the logger"],2,"Shared mutable state, on purpose."],
+["You insert a new step before the solver. Do the solver's random numbers change?",["No: its seed depends only on run seed, its label and the stream name","Yes, every later step shifts","Only if the new step uses randomness","Only the first number"],0,"Seeds are derived per (step, stream). Results can still change if the new step changes the solver's inputs."],
+["What if <code>except KhonsuError</code> came before <code>except ComponentError</code> in <code>cli.py</code>?",["Nothing changes","A <code>SyntaxError</code>","Component crashes would be caught by the first clause and exit with 1","Crashes would go uncaught"],2,"<code>ComponentError</code> is a <code>KhonsuError</code>; clauses are tried in order."],
+["<code>khonsu run a.toml b.toml c.toml</code>: a ok, b invalid, c crashes. Exit code?",["1","2","0","3"],1,"<code>max(code, ...)</code> keeps the worst: 2."]
+];
+const S=Q.map(()=>null);
+const sc=document.getElementById("score");
+function upd(){const a=S.filter(x=>x!==null).length,r=S.filter((x,i)=>x===Q[i][2]).length;sc.innerHTML=`Exercises: <b>${r}</b> / ${a} of ${Q.length}`;}
+function draw(el,i){
+  const [q,o,a,x]=Q[i],p=S[i],d=p!==null;
+  el.className="q"+(d?" done":"");
+  el.innerHTML=`<div class="qt">${q}</div><div class="opts">${o.map((t,k)=>{let c="";if(d){if(k===a)c="ok";else if(k===p)c="bad";}return `<button class="opt ${c}" data-k="${k}" ${d?"disabled":""}><span class="k">${"ABCD"[k]}</span><span>${t}</span></button>`}).join("")}</div><div class="fb ${d&&p!==a?"bad":""}"><b>${p===a?"Correct.":"Not quite."}</b> ${x}</div>`;
+}
+document.querySelectorAll("[data-q]").forEach(el=>draw(el,+el.dataset.q));
+document.addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;const el=b.closest("[data-q]"),i=+el.dataset.q;S[i]=+b.dataset.k;draw(el,i);upd();});
+upd();
+}
+</script>
+</body>
+</html>

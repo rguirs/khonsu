@@ -1,0 +1,25 @@
+[project]
+name = "khonsu"
+dynamic = ["version"]        # read from src/khonsu/_version.py
+requires-python = ">=3.11"   # tomllib; no third-party dependencies
+
+[project.scripts]
+khonsu = "khonsu.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = {attr = "khonsu._version.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]            # tests import khonsu even without `pip install -e .`
+addopts = "-ra"                 # short summary of skipped/failed tests at the end

@@ -1,0 +1,46 @@
+# Construct (random) then improve (local search). Both steps provide 'solution': the linear
+# pipeline keeps the most recent one and prints a UserWarning about the overwrite (expected).
+# The local search writes its progress to run.log as '@{...}' lines (ctx.log_metric).
+schema = "khonsu_std"
+
+[experiment]
+name = "03_random_plus_local_search"
+purpose = "Show an improvement step and a progress series on the medium instance"
+tags = ["dummy", "local-search"]
+
+[run]
+seed = 7
+
+[output]
+root = "results"
+run_id = "medium"
+
+[[steps]]
+label = "read"
+category = "reader"
+component = "dummy.json_instance_reader@1"
+[steps.params]
+path = "instances/toy_medium.json"
+
+[[steps]]
+label = "construct"
+category = "method"
+component = "dummy.random_assign@1"
+
+[[steps]]
+label = "improve"
+category = "method"
+component = "dummy.local_search@1"
+[steps.params]
+iterations = 500
+log_every = 50
+
+[[steps]]
+label = "write_json"
+category = "writer"
+component = "dummy.json_writer@1"
+
+[[steps]]
+label = "write_csv"
+category = "writer"
+component = "dummy.roster_csv_writer@1"

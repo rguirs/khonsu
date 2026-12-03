@@ -1,0 +1,4 @@
+# Marks the root of the KHONSU project "dummy".
+# Every relative path in this project's experiment files (input files such as
+# "instances/toy_small.json", and output.root) starts from THIS folder.
+# Do not move, rename or delete this file.

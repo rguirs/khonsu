@@ -1,0 +1,39 @@
+# Baseline: read a fake instance file, assign shifts at random, write the solution.
+schema = "khonsu_std"
+
+[experiment]
+name = "01_random_baseline"
+purpose = "Reference result: random assignment on the small instance"
+tags = ["dummy", "baseline"]
+
+[run]
+seed = 42
+
+[output]
+root = "results"             # relative to the project root (dummy.khonsu)
+run_id = "small"
+
+[[steps]]
+label = "read"
+category = "reader"
+component = "dummy.json_instance_reader@1"
+[steps.params]
+path = "instances/toy_small.json"   # relative to the project root (dummy.khonsu)
+
+[[steps]]
+label = "solve"
+category = "method"
+component = "dummy.random_assign@1"
+[steps.params]
+mode = "random"
+off_probability = 0.3
+
+[[steps]]
+label = "write_json"
+category = "writer"
+component = "dummy.json_writer@1"
+
+[[steps]]
+label = "write_csv"
+category = "writer"
+component = "dummy.roster_csv_writer@1"

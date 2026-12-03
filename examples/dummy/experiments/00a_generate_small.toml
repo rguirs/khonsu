@@ -1,0 +1,30 @@
+# Creates instances/toy_small.json: a random fake instance, written as a file.
+# After running, the file is in results/00a_generate_small/gen/outputs/toy_small.json;
+# run_all.py does NOT rerun this (the instances/ folder already has its output).
+schema = "khonsu_std"
+
+[experiment]
+name = "00a_generate_small"
+purpose = "Generate the small fake instance used by the other experiments"
+tags = ["dummy", "instances"]
+
+[run]
+seed = 1
+
+[output]
+root = "results"
+run_id = "gen"
+
+[[steps]]
+category = "generator"
+component = "dummy.random_instance@1"
+[steps.params]
+n_nurses = 5
+n_days = 7
+n_shifts = 3
+
+[[steps]]
+category = "writer"
+component = "dummy.instance_writer@1"
+[steps.params]
+filename = "toy_small.json"

@@ -1,0 +1,28 @@
+# Creates instances/toy_medium.json (same idea as 00a, bigger instance).
+schema = "khonsu_std"
+
+[experiment]
+name = "00b_generate_medium"
+purpose = "Generate the medium fake instance used by the local-search experiment"
+tags = ["dummy", "instances"]
+
+[run]
+seed = 2
+
+[output]
+root = "results"
+run_id = "gen"
+
+[[steps]]
+category = "generator"
+component = "dummy.random_instance@1"
+[steps.params]
+n_nurses = 12
+n_days = 14
+n_shifts = 3
+
+[[steps]]
+category = "writer"
+component = "dummy.instance_writer@1"
+[steps.params]
+filename = "toy_medium.json"

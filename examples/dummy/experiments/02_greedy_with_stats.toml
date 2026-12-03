@@ -1,0 +1,46 @@
+# Constructive heuristic + a "stats" step (a category defined outside the core) + 3 writers.
+schema = "khonsu_std"
+
+[experiment]
+name = "02_greedy_with_stats"
+purpose = "Greedy on the small instance; save roster statistics as well"
+tags = ["dummy", "greedy"]
+
+[run]
+seed = 42
+
+[output]
+root = "results"
+run_id = "small"
+
+[[steps]]
+label = "read"
+category = "reader"
+component = "dummy.json_instance_reader@1"
+[steps.params]
+path = "instances/toy_small.json"
+
+[[steps]]
+label = "solve"
+category = "method"
+component = "dummy.greedy_assign@1"
+
+[[steps]]
+label = "stats"
+category = "stats"
+component = "dummy.roster_summary@1"
+
+[[steps]]
+label = "write_json"
+category = "writer"
+component = "dummy.json_writer@1"
+
+[[steps]]
+label = "write_csv"
+category = "writer"
+component = "dummy.roster_csv_writer@1"
+
+[[steps]]
+label = "write_stats"
+category = "writer"
+component = "dummy.stats_writer@1"
