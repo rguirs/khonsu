@@ -1,4 +1,6 @@
 """The dummy components, called directly (without the runner)."""
+import re
+
 import csv
 import json
 
@@ -58,7 +60,7 @@ def test_reader_reads_a_file(make_ctx, tmp_path, small_instance):
 
 
 def test_reader_missing_file_shows_absolute_path(make_ctx, tmp_path):
-    with pytest.raises(FileNotFoundError, match=str(tmp_path)):
+    with pytest.raises(FileNotFoundError, match=re.scape(str(tmp_path))):
         solve(JsonInstanceReader, make_ctx(project_root=tmp_path), {}, path="nope.json")
 
 
